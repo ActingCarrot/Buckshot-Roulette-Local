@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buckshot Roulette Local</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="OpenPage">
+        <div class="openPage panel">
+            <div>
+                <Label class="bigFont">Lives:</Label>
+                <Input type="number" id="livesInput" value="5" min="1" max="10" step="1">
+            </div>
+            <div>
+                <Label class="bigFont">Minimum bullets:</Label>
+                <Input type="number" id="minBulletsInput" value="3" min="1" max="8" step="1">
+            </div>
+            <div>
+                <Label class="bigFont">Maximum bullets:</Label>
+                <Input type="number" id="maxBulletsInput" value="8" min="1" max="10" step="1">
+            </div>
+            <div>
+                <Label class="bigFont">Live chance:</Label>
+                <Input type="number" id="liveChanceInput" value="50" min="1" max="100" step="any">
+            </div>
+            <div>
+                <Button id="startButton" class="startButton">Start Game</Button>
+            </div>
+        </div>
+    </div>
+    <div id="GamePage">
+        <div>
+            <image id="Shotgun" src="Shotgun.png" alt="Shotgun" class="shotgun">
+        </div>
+        <div>
+            <image id="Chest" src="ClosedChest.png" alt="Chest" class="chest">
+        </div>
+        <div id="CurrentItemsContainer" style="position: fixed; bottom: 10%; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: nowrap; gap: 16px;">
+            <image id="CurrentItem1" class="itemPanel"></image>
+            <image id="CurrentItem2" class="itemPanel"></image>
+            <image id="CurrentItem3" class="itemPanel"></image>
+            <image id="CurrentItem4" class="itemPanel"></image>
+            <image id="CurrentItem5" class="itemPanel"></image>
+            <image id="CurrentItem6" class="itemPanel"></image>
+        </div>
+        <div id="OpposingItemsContainer" style="position: fixed; top: 10%; left: 50%; transform: translateX(-50%); display: flex; flex-wrap: nowrap; gap: 16px;">
+            <image id="OpposingItem1" class="itemPanel"></image>
+            <image id="OpposingItem2" class="itemPanel"></image>
+            <image id="OpposingItem3" class="itemPanel"></image>
+            <image id="OpposingItem4" class="itemPanel"></image>
+            <image id="OpposingItem5" class="itemPanel"></image>
+            <image id="OpposingItem6" class="itemPanel"></image>
+        </div>
+        <div id="CurrentPlayerLivesContainer" style="position: fixed; bottom: 1%; left: 5%; display: flex; gap: 1vmin;"></div>
+        <div id="OpposingPlayerLivesContainer" style="position: fixed; top: 1%; left: 5%; display: flex; gap: 1vmin;"></div>
+        <div id="ShotgunChoice">
+            <image id="UpChoice" src="Arrow.png" style="position: fixed; left: 50%; transform: translateX(-50%); top: 10%; height: 30vmin"></image>
+            <image id="DownChoice" src="Arrow.png" style="position: fixed; left: 50%; bottom: 10%; transform: translateX(-50%) rotate(180deg); height: 30vmin;"></image>
+        </div>
+        <div>
+            <image id="OpponentShoot" src="ShotgunOpponentShoot.png" style="position: fixed; bottom: 0%; right: 0%; height: 90vmin; z-index: 20000;"></image>
+            <image id="SelfShoot" src="ShotgunSelfShoot.png" style="position: fixed; bottom: 0%; right: 0%; height: 90vmin; z-index: 20000;"></image>
+        </div>
+        <div id="BulletPanel" class="bulletPanel"></div>
+        <div id="WinPage" class="openPage panel">
+            <Label id="WinLabel" class="bigFont"></Label>
+        </div>
+    </div>
+    <div id="Blackout" class="blackout"></div>
+    <script src="index.js"></script>
+</body>
+</html>
