@@ -2,6 +2,7 @@ const openPage = document.getElementById('OpenPage');
 const gamePage = document.getElementById('GamePage');
 const blackout = document.getElementById('Blackout');
 const winPage = document.getElementById('WinPage')
+const hideScreenPage = document.getElementById('HideScreen')
 
 const livesInput = document.getElementById('livesInput');
 const minBulletsInput = document.getElementById('minBulletsInput');
@@ -31,12 +32,13 @@ const emptyHeartImage = "EmptyHeart.png";
 const liveBulletImage = "LiveBullet.png";
 const blankBulletImage = "BlankBullet.png";
 var SawedShotgun = false;
+var Handcuffed = false;
 var totalLives;
 var currentPlayerLives;
 var opposingPlayerLives;
 var currentPlayerTools = ["", "", "", "", "", ""];
 var opposingPlayerTools = ["", "", "", "", "", ""];
-const tools = ["Shotgun"];
+const tools = ["Knife", "Handcuff", "Cigarettes", "MagnifyingGlass", "Beer", "Inverter", "BurnerPhone"];
 var minBullets;
 var maxBullets;
 var liveChance;
@@ -50,9 +52,21 @@ shotgunChoice.hidden = true;
 OpponentShoot.hidden = true;
 SelfShoot.hidden = true;
 winPage.hidden = true;
+hideScreenPage.hidden = true;
 
 function wait(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function hideScreen() {
+  hideScreenPage.hidden = false;
+  const doneButton = document.getElementById("PageHiddenButton");
+  return new Promise(resolve => {
+    doneButton.addEventListener("click", () => {
+      hideScreenPage.hidden = true;
+      resolve();
+    }, { once: true });
+  });
 }
 
 function addTool(tool) {
@@ -65,10 +79,73 @@ function addTool(tool) {
   renderTools();
 }
 
-function useTool(toolPosition) {
+async function useTool(toolPosition) {
   const tool = currentPlayerTools[toolPosition]
   currentPlayerTools[toolPosition] = ""
-  console.log(`Using tool: ${tool}`);
+  if (tool == "Knife") {
+    SawedShotgun = true
+    shotgun.src = sawedShotgunImage
+  }
+  if (tool == "Handcuff") {
+    const Handcuffs = document.createElement('img');
+    Handcuffs.id = "Handcuffs"
+    Handcuffs.src = "Handcuff.png"
+    Handcuffs.style.position = "fixed";
+    Handcuffs.style.top = "0%";
+    Handcuffs.style.left = "50%";
+    Handcuffs.style.transform = "translateX(-50%) rotate(180deg)";
+    gamePage.appendChild(Handcuffs)
+    Handcuffed = true
+  }
+  if (tool == "Cigarettes") {
+    currentPlayerLives ++
+    renderLives()
+  }
+  if (tool == "MagnifyingGlass") {
+    await hideScreen();
+    const panel = document.createElement('div');
+    panel.className = "openPage panel"
+    gamePage.appendChild(panel)
+    const bullet = document.createElement('img');
+    bullet.src = loadedBullets[0] ? liveBulletImage : blankBulletImage;
+    panel.appendChild(bullet)
+    await wait(3000)
+    panel.remove()
+  }
+  if (tool == "Beer") {
+    const panel = document.createElement('div');
+    panel.className = "openPage panel"
+    gamePage.appendChild(panel)
+    const BulletImage = document.createElement('img');
+    const BulletType = loadedBullets.shift();
+    BulletImage.src = BulletType ? liveBulletImage : blankBulletImage;
+    panel.appendChild(BulletImage)
+    await wait(2000)
+    panel.remove()
+  }
+  if (tool == "Inverter") {
+    loadedBullets[0] = !loadedBullets[0]
+  }
+  if (tool == "BurnerPhone") {
+    await hideScreen();
+    const panel = document.createElement('div');
+    panel.className = "openPage panel"
+    gamePage.appendChild(panel)
+    const labeldiv = document.createElement('div');
+    const imagediv = document.createElement('div');
+    const randomPos = Math.floor(Math.random() * loadedBullets.length)
+    const label = document.createElement('label');
+    label.className = "bigFont"
+    label.textContent = `After ${randomPos} shots`
+    const bullet = document.createElement('img');
+    bullet.src = loadedBullets[randomPos] ? liveBulletImage : blankBulletImage;
+    panel.appendChild(labeldiv)
+    labeldiv.appendChild(label)
+    panel.appendChild(imagediv)
+    imagediv.appendChild(bullet)
+    await wait(3000)
+    panel.remove()
+  }
 }
 
 function renderTools() {
@@ -113,11 +190,13 @@ function renderLives() {
 }
 
 function createBullets() {
+  loadedBullets = []
   const bulletAmount = Math.floor(Math.random() * (maxBullets - minBullets + 1)) + minBullets;
   for (let i = 0; i < bulletAmount; i++) {
     const isLive = Math.random() * 100 < liveChance;
     loadedBullets.push(isLive);
   }
+  console.log(loadedBullets)
 }
 
 async function showBullets() {
@@ -134,6 +213,11 @@ async function showBullets() {
 }
 
 function switchPlayer() {
+  if (Handcuffed) {
+    Handcuffed = false;
+    document.getElementById("Handcuffs").remove();
+    return
+  }
   [currentPlayerLives, opposingPlayerLives] = [opposingPlayerLives, currentPlayerLives];
   [currentPlayerTools, opposingPlayerTools] = [opposingPlayerTools, currentPlayerTools];
   renderLives();
@@ -159,6 +243,8 @@ async function win(who) {
 }
 
 startButton.addEventListener("click", () => {
+  currentPlayerTools = ["", "", "", "", "", ""];
+  opposingPlayerTools = ["", "", "", "", "", ""];
   const lives = parseInt(livesInput.value);
   totalLives = lives;
   currentPlayerLives = lives;
@@ -176,7 +262,7 @@ startButton.addEventListener("click", () => {
 
 livesInput.addEventListener("change", () => {livesInput.value = Math.min(10, Math.max(1, livesInput.value));});
 minBulletsInput.addEventListener("change", () => {minBulletsInput.value = Math.min(maxBulletsInput.value, Math.max(1, minBulletsInput.value));});
-maxBulletsInput.addEventListener("change", () => {maxBulletsInput.value = Math.min(10, Math.max(minBulletsInput.value, maxBulletsInput.value));});
+maxBulletsInput.addEventListener("change", () => {maxBulletsInput.value = Math.min(8, Math.max(minBulletsInput.value, maxBulletsInput.value));});
 liveChanceInput.addEventListener("change", () => {liveChanceInput.value = Math.min(100, Math.max(1, liveChanceInput.value));});
 
 shotgun.addEventListener("click", () => {
@@ -198,6 +284,7 @@ upChoice.addEventListener("click", async () => {
   if (Bullet) {
     blackout.hidden = false;
     opposingPlayerLives--;
+    if (SawedShotgun) {opposingPlayerLives--; shotgun.src = regularShotgunImage}
     if (opposingPlayerLives <= 0) {
       win("current")
     }
@@ -230,6 +317,7 @@ downChoice.addEventListener("click", async () => {
   if (Bullet) {
     blackout.hidden = false;
     currentPlayerLives--;
+    if (SawedShotgun) {currentPlayerLives--; shotgun.src = regularShotgunImage}
     if (currentPlayerLives <= 0) {
       win("opposing")
     }
